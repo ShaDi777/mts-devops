@@ -1,0 +1,42 @@
+include:
+  - local: variables/main.yml
+  - local: jobs/kaniko.yml
+  - local: jobs/dotenv_push.yml
+  - local: rules/main.yml
+  - local: jobs/python.yml
+
+Build Package:
+  extends:
+    - .job__python_build
+  stage: build
+  needs: []
+  artifacts:
+    expire_in: 1h
+    paths:
+      - dist/
+  rules:
+    - !reference [.rule__on_default_branch]
+    - !reference [.rule__on_release_tag]
+
+Publish Package:
+  extends:
+    - .job__kaniko_publish_image
+  stage: publish
+  needs:
+    - job: Build Package
+      artifacts: true
+  interruptible: false
+  rules:
+    - !reference [.rule__on_default_branch]
+    - !reference [.rule__on_release_tag]
+
+Deploy Job:
+  stage: deploy
+  extends:
+    - .job__dotenv_push
+  needs:
+    - job: Publish Package
+      artifacts: true
+  rules:
+    - !reference [.rule__on_default_branch]
+    - !reference [.rule__on_release_tag]

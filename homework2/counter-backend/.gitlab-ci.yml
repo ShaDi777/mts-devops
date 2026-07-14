@@ -1,0 +1,4 @@
+include:
+  - project: itmo-1/group-2/shalanov/homework2/ci-templates
+    file:
+      - pipelines/python.yml

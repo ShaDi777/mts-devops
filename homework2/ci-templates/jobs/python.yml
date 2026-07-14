@@ -1,0 +1,12 @@
+.job__python_build:
+  image:
+    name: $PYTHON_IMAGE
+    entrypoint: [""]
+  stage: build
+  before_script:
+    - pip install poetry poetry-plugin-export python-inspector
+  script:
+    - mkdir -p dist
+    - poetry export --without-hashes --format constraints.txt --output dist/constraints.txt
+    - poetry run python -m pip wheel --isolated --requirement dist/constraints.txt --wheel-dir dist/vendor
+    - poetry build --format wheel

@@ -1,0 +1,4 @@
+- name: Deploy nginx inside docker
+  hosts: vm
+  roles:
+    - nginx

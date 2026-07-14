@@ -1,0 +1,11 @@
+---
+- name: Generate self-signed certificate (if not exists)
+  become: true
+  command: >
+    openssl req -x509 -nodes -days 365
+    -newkey rsa:2048
+    -keyout "{{ nginx__host_cert_path }}/{{ nginx__domain }}/privkey.pem"
+    -out "{{ nginx__host_cert_path }}/{{ nginx__domain }}/fullchain.pem"
+    -subj "/CN={{ nginx__domain }}"
+  args:
+    creates: "{{ nginx__host_cert_path }}/{{ nginx__domain }}/fullchain.pem"

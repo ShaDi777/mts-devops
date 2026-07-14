@@ -1,0 +1,37 @@
+{% if nginx__enable_https %}
+server {
+    listen 80;
+    server_name {{ nginx__domain | default('localhost') }};
+    port_in_redirect on;
+    return 301 https://$host:{{ nginx__https_port }}$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name  {{ nginx__domain }};
+
+    {% if nginx__use_lets_encrypt | default(false) %}
+    ssl_certificate     {{ nginx__container_cert_path }}/{{ nginx__domain }}/fullchain.pem;
+    ssl_certificate_key {{ nginx__container_cert_path }}/{{ nginx__domain }}/privkey.pem;
+    {% else %}
+    ssl_certificate     {{ nginx__container_cert_path }}/{{ nginx__domain }}.crt;
+    ssl_certificate_key {{ nginx__container_cert_path }}/{{ nginx__domain }}.key;
+    {% endif %}
+
+    root {{ nginx__container_content_path }};
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+
+{% else %}
+server {
+    listen 80;
+    server_name {{ nginx__domain }};
+    root {{ nginx__container_content_path }};
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+{% endif %}

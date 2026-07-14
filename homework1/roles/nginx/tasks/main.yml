@@ -1,0 +1,25 @@
+---
+# tasks file for roles/nginx
+
+- name: Include Docker setup
+  import_tasks: docker_init.yml
+
+- name: Include Nginx configuration setup
+  import_tasks: nginx_conf.yml
+
+- name: Include HTTPS configuration
+  when: nginx__enable_https
+  block:
+    - name: Include LetsEncrypt setup
+      include_tasks: lets_encrypt.yml
+      when: nginx__use_lets_encrypt
+
+    - name: Include self-signed certificate setup
+      include_tasks: self_sign.yml
+      when: not nginx__use_lets_encrypt
+
+- name: Initialize static content
+  import_tasks: content.yml
+
+- name: Run Nginx container
+  import_tasks: docker_container.yml

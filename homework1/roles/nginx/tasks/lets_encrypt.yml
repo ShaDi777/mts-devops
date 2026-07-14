@@ -1,0 +1,24 @@
+---
+- name: Ensure certbot is installed
+  become: true
+  ansible.builtin.package:
+    name: certbot
+    state: present
+
+- name: Get LetsEncrypt certificate (if not exists)
+  become: true
+  command: >
+    certbot certonly --standalone
+    --non-interactive
+    --agree-tos
+    --email {{ nginx__lets_encrypt_email }}
+    -d {{ nginx__domain }}
+  args:
+    creates: "/etc/letsencrypt/live/{{ nginx__domain }}/fullchain.pem"
+  notify: restart nginx
+
+- name: Copy LetsEncrypt certificates into mounted path
+  become: true
+  command: >
+    cp -Lr /etc/letsencrypt/live/{{ nginx__domain }}/ {{ nginx__host_cert_path }}/
+  notify: restart nginx

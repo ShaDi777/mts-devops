@@ -1,0 +1,30 @@
+replicaCount: 1
+
+image:
+  path: ""
+  pullPolicy: IfNotPresent
+
+service:
+  port: 8080
+  targetPort: 8080
+  type: ClusterIP
+
+probes:
+  liveness:
+    path: /api/counter
+    port: 8080
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readiness:
+    path: /api/counter
+    port: 8080
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+resources:
+  limits:
+    memory: "256Mi"
+    cpu: "100m"
+  requests:
+    memory: "128Mi"
+    cpu: "100m"

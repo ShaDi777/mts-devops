@@ -1,0 +1,73 @@
+include:
+  - project: itmo-1/group-2/shalanov/homework3/ci-templates
+    file:
+      - variables/harbor.yml
+
+stages:
+  - deploy
+  - rollback
+
+default:
+  before_script:
+    - set -eu
+
+variables:
+  HELM_VERSION: "3.12.0"
+  RELEASE_NAME: "counter-app"
+  NAMESPACE: "shalanov"
+
+deploy:
+  stage: deploy
+  tags:
+    - deploy
+    - docker
+  environment:
+    name: prod
+  image:
+    name: alpine/helm:${HELM_VERSION}
+    entrypoint: [""] 
+  script:
+    # Читаем образы из .env файлов
+    - |
+      for script in $(find 'env' "env/$CI_ENVIRONMENT_NAME" -maxdepth 1 -type f -name '*.env'); do
+        printf >&2 'reading environment variables from %s\n' "$script"
+        eval "$(sed -e 's/^/export /' <"$script")"
+      done
+
+    
+    # Проверяем, что образы не пустые
+    - |
+      if [ -z "${counter_frontend_IMAGE}" ]; then
+        echo "ERROR: Frontend image is empty"
+        exit 1
+      fi
+      if [ -z "${counter_backend_IMAGE}" ]; then
+        echo "ERROR: Backend image is empty"
+        exit 1
+      fi
+    
+    # Деплоим приложение
+    - |
+      helm upgrade --install ${RELEASE_NAME} ./helm \
+        --namespace ${NAMESPACE} \
+        --create-namespace \
+        --set backend.image.path="${counter_backend_IMAGE}" \
+        --set frontend.image.path="${counter_frontend_IMAGE}"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+rollback:
+  stage: rollback
+  tags:
+    - deploy
+    - docker
+  environment:
+    name: prod
+  image:
+    name: alpine/helm:${HELM_VERSION}
+    entrypoint: [""]
+  script:
+    - helm rollback ${RELEASE_NAME} 0 --namespace ${NAMESPACE}
+  when: manual
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

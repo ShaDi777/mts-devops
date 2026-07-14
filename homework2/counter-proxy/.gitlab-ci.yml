@@ -1,0 +1,38 @@
+stages:
+  - cert
+  - deploy
+
+variables:
+  DOMAIN: "group-2-st-20-1.itmo.devops-teta.ru"
+  EMAIL: "group-2-st-20@devops-teta.ru"
+  CERTBOT_DIR: "/etc/letsencrypt"
+
+obtain-certs:
+  stage: cert
+  tags:
+    - proxy
+  script:
+   >-
+    sudo certbot certonly
+      --standalone
+      --non-interactive
+      --agree-tos
+      --email "$EMAIL"
+      -d "$DOMAIN"
+  rules:
+    - exists:
+      - "!$CERTBOT_DIR/live/$DOMAIN/fullchain.pem"
+
+renew-certs:
+  stage: cert
+  tags:
+    - proxy
+  script:
+    - sudo certbot renew --post-hook "docker compose exec nginx nginx -s reload || docker compose restart nginx"
+
+deploy:
+  stage: deploy
+  tags:
+    - proxy
+  script:
+    - docker compose up --remove-orphans -d

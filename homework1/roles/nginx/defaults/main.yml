@@ -1,0 +1,25 @@
+---
+# defaults file for roles/nginx
+
+# Docker
+nginx__docker_image: "nginx:1.25"
+nginx__container_name: "ansible-nginx"
+
+# Docker published ports
+nginx__http_port: 80
+nginx__https_port: 443
+
+# HTTPS settings
+nginx__enable_https: true
+nginx__use_lets_encrypt: true # Generate LetsEncrypt certificate (when false self-signed certificate will be generated)
+nginx__lets_encrypt_email: "group-2-st-20@devops-teta.ru" # email for LetsEncrypt
+nginx__domain: "group-2-st-20-1.itmo.devops-teta.ru" # server domain (is overriden in host_vars)
+
+# Host paths (will be mounted into container)
+nginx__host_root: "/srv/nginx"
+nginx__host_content_path: "{{ nginx__host_root }}/html"
+nginx__host_main_conf_file: "{{ nginx__host_root }}/nginx.conf"
+nginx__host_confd_path: "{{ nginx__host_root }}/conf.d"
+nginx__host_cert_path: "{{ nginx__host_root }}/certs"
+
+

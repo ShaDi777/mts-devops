@@ -1,0 +1,5 @@
+include:
+  - variables/default.yml
+  - variables/stages.yml
+  - variables/vars.yml
+  - variables/harbor.yml

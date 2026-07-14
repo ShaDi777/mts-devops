@@ -1,0 +1,2 @@
+nginx__domain: "group-2-st-20-1.itmo.devops-teta.ru"
+nginx__https_port: 10239

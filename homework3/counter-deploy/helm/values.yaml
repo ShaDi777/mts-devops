@@ -1,0 +1,39 @@
+# Глобальные настройки
+global:
+  namespace: shalanov
+  imagePullSecrets:
+    - name: harbor-creds
+  
+  # Affinity настройки
+  affinity:
+    nodes:
+      - "kube-minion-03"
+      - "kube-minion-04"
+
+# Ingress настройки
+ingress:
+  enabled: true
+  className: "nginx"
+  name: counter-ingress
+  
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt"
+    kubernetes.io/tls-acme: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  
+  hosts:
+    - host: "shalanov.kube.itmo.devops-teta.ru"
+  
+  tls:
+    - hosts:
+        - "shalanov.kube.itmo.devops-teta.ru"
+      secretName: "counter-tls"
+
+# Настройки для subcharts
+backend:
+  image:
+    path: harbor.devops-teta.ru/shalanov-itmo/counter-backend:latest
+
+frontend:
+  image:
+    path: harbor.devops-teta.ru/shalanov-itmo/counter-frontend:latest

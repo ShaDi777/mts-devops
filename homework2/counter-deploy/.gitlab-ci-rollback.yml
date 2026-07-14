@@ -1,0 +1,35 @@
+include:
+  - project: itmo-1/group-2/shalanov/homework2/ci-templates
+    file:
+      - variables/dotenv_vars.yml
+
+.job__rollback_base:
+  stage: rollback
+  image:
+    name: alpine/git
+    entrypoint: [""]
+  variables:
+    TARGET: ""
+  script:
+    - export PUSH_DOTENV_TOKEN=$__DEPLOY_TOKEN
+    - export DEPLOY_REPO_URL="https://ci-bot:${PUSH_DOTENV_TOKEN}@$CI_SERVER_HOST/${PUSH_DOTENV_PROJECT_PATH}.git"
+    - export DEPLOY_BRANCH="${PUSH_DOTENV_PROJECT_BRANCH:-main}"
+    - export DEPLOY_DIR="/tmp/deploy-repo"
+    - export DEPLOY_VARS="${PUSH_DOTENV_VARS_PATH}"
+    - git clone --branch "$DEPLOY_BRANCH" "$DEPLOY_REPO_URL" "$DEPLOY_DIR" # Клонируем репозиторий с env файлами
+    - cd "$DEPLOY_DIR/$DEPLOY_VARS"
+    - FILE="${TARGET}.env"
+    - echo "Rolling back ${TARGET} using $FILE"
+    - test -f "$FILE" || { echo "No such file $FILE"; exit 1; }
+    - PREV_IMAGE=$(git log -p -1 -- "$FILE" | grep -E '^-.*_IMAGE=' | sed 's/^-//') # Находим предыдущее значение IMAGE
+    - if [ -z "$PREV_IMAGE" ]; then echo "No previous image found for ${TARGET}"; exit 1; fi
+    - echo "Previous image $PREV_IMAGE"
+    - sed -i -E "s|^.*_IMAGE=.*|$PREV_IMAGE|" "$FILE" # Обновляем файл
+    - git -C "$DEPLOY_DIR" status # Проверяем изменения
+    - IFCHANGED=$(git -C "$DEPLOY_DIR" status --porcelain)
+    - if [ -z "${IFCHANGED:-}" ]; then echo "Nothing to commit"; exit 0; fi
+    - git -C "$DEPLOY_DIR" config user.name "ci-bot" # Настраиваем git и пушим
+    - git -C "$DEPLOY_DIR" config user.email "ci-bot@git.devops-teta.ru"
+    - git -C "$DEPLOY_DIR" add .
+    - git -C "$DEPLOY_DIR" commit -m "Rollback ${TARGET} to previous image"
+    - git -C "$DEPLOY_DIR" push origin "$DEPLOY_BRANCH"

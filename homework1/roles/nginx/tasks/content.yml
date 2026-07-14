@@ -1,0 +1,17 @@
+---
+- name: Ensure static content directory exists
+  become: true
+  file:
+    path: "{{ nginx__host_content_path }}"
+    state: directory
+    mode: '0755'
+
+- name: Copy static content to host
+  become: true
+  copy:
+    src: content/
+    dest: "{{ nginx__host_content_path }}/"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: restart nginx

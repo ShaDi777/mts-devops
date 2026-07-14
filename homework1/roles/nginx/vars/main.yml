@@ -1,0 +1,9 @@
+---
+# vars file for roles/nginx
+
+# Paths inside container
+nginx__container_content_path: "/usr/share/nginx/html"
+nginx__container_root: "/etc/nginx"
+nginx__container_main_conf_file: "{{ nginx__container_root }}/nginx.conf"
+nginx__container_confd_path: "{{ nginx__container_root }}/conf.d"
+nginx__container_cert_path: "{{ nginx__container_root }}/certs"
